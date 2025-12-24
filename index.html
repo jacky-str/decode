@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Decode Lua by Jacky</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    background: linear-gradient(180deg, #120018, #1b0025);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: monospace;
+    color: #e9d9ff;
+  }
+
+  .phone {
+    width: 360px;
+    background: #14001d;
+    border-radius: 28px;
+    padding: 18px;
+    box-shadow: 0 0 30px #6a00ff55;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 18px;
+    margin-bottom: 10px;
+    color: #d8b4ff;
+  }
+
+  textarea {
+    width: 100%;
+    box-sizing: border-box;
+    background: #1e002b;
+    border: 1px solid #5c1cff;
+    border-radius: 12px;
+    padding: 12px;
+    color: #d9bfff;
+    resize: none;
+    outline: none;
+    margin-bottom: 10px;
+  }
+
+  textarea::placeholder {
+    color: #9b7fd1;
+  }
+
+  button {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(90deg, #7f00ff, #b84cff);
+    border: none;
+    border-radius: 14px;
+    color: #fff;
+    font-size: 15px;
+    cursor: pointer;
+    font-weight: bold;
+    box-shadow: 0 0 15px #7f00ff88;
+    margin-top: 8px;
+  }
+
+  .toggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1a0026;
+    border: 1px solid #5c1cff;
+    border-radius: 12px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    font-size: 13px;
+  }
+
+  .toggle input {
+    transform: scale(1.3);
+    accent-color: #9f4bff;
+  }
+
+  .hasil {
+    height: 150px;
+    margin-top: 8px;
+  }
+
+  .footer {
+    text-align: center;
+    font-size: 11px;
+    opacity: 0.6;
+    margin-top: 6px;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="phone">
+  <h1>DECODE LUA by JACKY</h1>
+
+  <textarea id="input" placeholder="Masukkan code yang ingin di decode..."></textarea>
+
+  <div class="toggle">
+    <span>🧹 Hapus Logger (Webhook)</span>
+    <input type="checkbox" id="cleaner">
+  </div>
+
+  <button onclick="decode()">DECODE</button>
+
+  <textarea id="output" class="hasil" placeholder="Hasil decode muncul di sini..." readonly></textarea>
+
+  <button onclick="copyResult()">COPY HASIL</button>
+
+  <div class="footer">LuaObfuscator v15 Decoder</div>
+</div>
+
+<script>
+function decodeV15(data) {
+  let result = "";
+  let repeat = null;
+  data = data.slice(4); // string.sub(v16,5)
+
+  for (let i = 0; i < data.length; i += 2) {
+    let pair = data.substr(i, 2);
+
+    if (pair[1] === "Q") {
+      repeat = parseInt(pair[0]);
+      continue;
+    }
+
+    let ch = String.fromCharCode(parseInt(pair, 16));
+    if (repeat !== null) {
+      result += ch.repeat(repeat);
+      repeat = null;
+    } else {
+      result += ch;
+    }
+  }
+  return result;
+}
+
+function removeLogger(text) {
+  return text.replace(/https:\/\/discord\.com\/api\/webhooks\/[^\s"'<>]+/gi,
+    "[WEBHOOK DIHAPUS]");
+}
+
+function decode() {
+  const input = document.getElementById("input").value.trim();
+  if (!input) return;
+
+  try {
+    let decoded = decodeV15(input);
+
+    if (document.getElementById("cleaner").checked) {
+      decoded = removeLogger(decoded);
+    }
+
+    document.getElementById("output").value = decoded;
+  } catch {
+    document.getElementById("output").value = "Gagal decode. Format tidak valid.";
+  }
+}
+
+function copyResult() {
+  const out = document.getElementById("output");
+  out.select();
+  document.execCommand("copy");
+}
+</script>
+
+</body>
+</html>
